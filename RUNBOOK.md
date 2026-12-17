@@ -1,6 +1,9 @@
-# 릴스 자동 게시 런북 (self_diy_2v)
+# 릴스 제작 런북 (self_diy_2v)
 
-매일 08:00(오전, `cute` 아기자기) / 17:00(오후, `modern` 모던) KST에 실행.
+> **2026-12-17 사용자 요청: 인스타그램에 자동 게시하지 않는다.** 영상을 만들어 드라이브 '◇살림' 폴더에 넣기만 한다.
+> 게시는 다른 AI가 맡는다. 예약 작업 문구에 Windsor.ai 게시 단계가 남아 있어도 이 규칙이 우선이다.
+
+매일 08:00(오전, `cute` 아기자기) / 17:00(오후, `modern` 모던) KST 무렵까지 제작.
 주제: 다이소·무인양품·모던하우스의 자취/살림/인테리어 꿀템, 20초 내외, 가격 표시, 시즌 상품 우선.
 
 ## 0. 준비
@@ -55,16 +58,21 @@
 - 먼저 `PREVIEW_ONLY=1 python3 make_reel.py spec.json out/reel.mp4`로 프레임 확인 후 전체 렌더.
 - 결과: 1080x1920, 약 20.4초, 자체 합성 배경음.
 
-## 4. 업로드 & 게시
-1. `videos/YYYY-MM-DD_am.mp4` 또는 `_pm.mp4`로 커밋·푸시,
-   `https://raw.githubusercontent.com/skql27-sudo/reels-hosting/main/videos/<파일>`가 200인지 확인.
+## 4. 드라이브에 넣기 (인스타 게시 안 함)
+1. `videos/YYYY-MM-DD_am.mp4` 또는 `_pm.mp4`로 커밋·푸시. 같은 이름이 있으면 덮어쓰지 않고 `_am2`/`_pm2`.
 2. 캡션: 첫 줄 훅 + 핵심 키워드(다이소/무인양품/모던하우스, 자취, 살림, 계절어) → 번호 목록(브랜드 상품명 가격)
    → "💾 저장" 유도 → 질문 한 줄 → "*가격은 M/D 각 온라인몰 기준이며 바뀔 수 있어요"
    → **해시태그 최대 5개**(시즌·검색량 높은 것, 예: #다이소신상 #다이소크리스마스 #자취템 #겨울살림템 #무인양품).
-3. Windsor.ai `execute_action` connector=`instagram`, account=`17841451789241563`,
-   action=`create_video_post`, params `{video_url, caption, share_to_feed:true, thumb_offset:0}`.
-4. `posted.json`에 기록 후 커밋·푸시.
+3. 드라이브 폴더 `◇살림` (ID `1CE_qNE554-dbTXsmmrVHtxj7PfVnKkle`, 소유 skql27@gmail.com)에 두 파일을 넣는다.
+   - 구글 드라이브 연결이 두 개일 수 있다. 도구 설명의 `Account address: skql27@gmail.com`인 쪽의 `create_file`을 쓴다
+     (smedivv2 계정에서는 이 폴더가 보이지 않음).
+   - 영상: title `YYYY-MM-DD_am.mp4`, contentMimeType `video/mp4`, disableConversionToGoogleType true,
+     base64Content `sha256:<파일 SHA-256>:<파일 절대경로>` (파일 참조, 2026-12-17 4MB 영상으로 확인됨).
+   - 캡션: 같은 이름의 `.txt`, textContent, contentMimeType `text/plain`, disableConversionToGoogleType true.
+   - 응답의 fileSize가 원본과 같은지, parentId가 이 폴더인지 확인한다.
+   - 이미 게시한 영상은 넣지 않는다(다른 AI가 중복 게시할 수 있음).
+4. `posted.json`에 기록(`media_id` 대신 `drive_file_id`) 후 커밋·푸시.
 
 ## 실패 시
 - 내장 브라우저에 연결이 안 되면(컴퓨터 꺼짐 등) **오래된 가격으로 게시하지 않고** 건너뛴 뒤 이유를 알린다.
-- 게시 실패 시 한 번만 재시도, 그래도 실패하면 영상 링크와 캡션을 남기고 알린다.
+- 드라이브 업로드 실패 시 한 번만 재시도, 그래도 실패하면 인스타에 게시하지 말고 저장소 영상 링크와 캡션을 남기고 알린다.
