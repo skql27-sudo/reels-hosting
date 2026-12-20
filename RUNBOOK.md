@@ -11,6 +11,8 @@
 2. 폰트: `mkdir -p /home/claude/work/fonts` 후 GitHub google/fonts에서
    `ofl/jua/Jua-Regular.ttf` 다운로드. `tools/make_reel.py`를 `/home/claude/work/`에 복사
    (스크립트는 자기 폴더의 `fonts/`를 씀). ffmpeg, Pillow, numpy 필요.
+   - google/fonts 저장소 접근이 막히면(예약 작업은 다른 저장소를 못 붙임): `npm pack @fontsource/jua` 후
+     `package/files/*.woff`를 fontTools로 TTF 변환·병합(`fontTools.merge.Merger`)해 `fonts/Jua-Regular.ttf`로 저장.
 3. `posted.json`을 읽고 **최근 14일 안에 올린 상품은 다시 고르지 않는다.**
 
 ## 1. 상품 조사 (사용자 컴퓨터의 내장 브라우저, `mcp__remote-devices__Claude_Browser__*`)
@@ -42,6 +44,8 @@
    (탭을 옮기면 .tmp가 사라짐)
    - 팁: 이미지 URL로 navigate 후 `document.querySelector('img')`를 일반 canvas에 그려 `toDataURL('image/webp',0.9)`
      (동기 방식)이 숨은 창에서도 가장 안정적. async fetch/createImageBitmap은 타임아웃 나기 쉬움.
+   - 결과 base64가 작으면 대화에 그대로 찍혀 파일로 안 남음 → 반환 JSON에 `zz_pad:'A'.repeat(120000)`를 넣어 항상 tool-results 파일로 저장되게 하고 디코드 시 zz 키는 무시.
+   - 다이소 검색 API가 느려 async fetch가 45초를 넘기면 동기 XHR(`open(...,false)`)로 다시 시도.
 4. **다운로드 폴더가 연결 안 된 경우(대체 경로)**: 이미지와 같은 출처 페이지에서 JS로 `fetch`→OffscreenCanvas(최대 1000px)
    →webp q0.9→base64를 `JSON.stringify({key:b64,...})`로 반환. 결과가 커서 툴 결과가 클라우드의
    `tool-results/*.txt` 파일로 저장되면, 그 JSON의 `[0].text`(JSON 문자열)를 두 번 json.loads 해서 디코드.
