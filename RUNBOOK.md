@@ -72,6 +72,7 @@
      (smedivv2 계정에서는 이 폴더가 보이지 않음).
    - 영상: title `YYYY-MM-DD_am.mp4`, contentMimeType `video/mp4`, disableConversionToGoogleType true,
      base64Content `sha256:<파일 SHA-256>:<파일 절대경로>` (파일 참조, 2026-12-17 4MB 영상으로 확인됨).
+     파일 참조는 작업 디렉터리(`/home/claude/reels-hosting/...`) 안의 경로만 통함 → 저장소의 `videos/...mp4` 경로를 쓸 것(`/home/claude/work/...`는 실패, 2026-12-21).
    - 캡션: 같은 이름의 `.txt`, textContent, contentMimeType `text/plain`, disableConversionToGoogleType true.
    - 응답의 fileSize가 원본과 같은지, parentId가 이 폴더인지 확인한다.
    - 이미 게시한 영상은 넣지 않는다(다른 AI가 중복 게시할 수 있음).
